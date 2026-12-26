@@ -1,30 +1,48 @@
-from rest_framework import generics, permissions
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
-from .models import InternshipRequest
-from .serializers import InternshipRequestSerializer
+from .models import InternshipRequest, StudentProfile
+from .serializers import InternshipRequestSerializer, StudentProfileSerializer
 
 
-class InternshipMixin:
-    permission_classes = [permissions.IsAuthenticated]
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    queryset = StudentProfile.objects.select_related("user").all().order_by("pk")
+    serializer_class = StudentProfileSerializer
+
+
+class InternshipRequestViewSet(viewsets.ModelViewSet):
+    queryset = (
+        InternshipRequest.objects.select_related("student__user")
+        .all()
+        .order_by("pk")
+    )
     serializer_class = InternshipRequestSerializer
-    queryset = InternshipRequest.objects.select_related('student').prefetch_related(
-        'student__groups'
-    ).order_by('pk')
 
+    @action(detail=True, methods=["post"], url_path="approve")
+    def approve_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = "APPROVED"
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response(
+            {
+                "message": "Internship request successfully approved.",
+                "data": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
-class InternshipRequestListCreateView(InternshipMixin, generics.ListCreateAPIView):
-    def get_queryset(self):
-        requests = super().get_queryset()
-        status = self.request.query_params.get('status')
-        return requests.filter(status=status) if status else requests
-
-    def perform_create(self, serializer):
-        serializer.save(student=self.request.user)
-
-
-class InternshipRequestDetailView(InternshipMixin, generics.RetrieveUpdateDestroyAPIView):
-    def get_queryset(self):
-        requests = super().get_queryset()
-        if self.request.method in permissions.SAFE_METHODS or self.request.user.is_staff:
-            return requests
-        return requests.filter(student=self.request.user)
+    @action(detail=True, methods=["post"], url_path="reject")
+    def reject_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = "REJECTED"
+        internship_req.save()
+        serializer = self.get_serializer(internship_req)
+        return Response(
+            {
+                "message": "Internship request rejected.",
+                "data": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )

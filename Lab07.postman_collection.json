@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "DTI412 Lab 07 - Smart Internship API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "studentId",
+      "value": "1"
+    },
+    {
+      "key": "requestId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. API Root (DefaultRouter)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
+      "name": "2. List Students",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/"
+      }
+    },
+    {
+      "name": "3. Update Student GPA (Valid)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gpa\": \"3.60\"\n}"
+        },
+        "url": "{{baseUrl}}/students/{{studentId}}/"
+      }
+    },
+    {
+      "name": "4. Update Student GPA (400 Low GPA)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gpa\": \"1.75\"\n}"
+        },
+        "url": "{{baseUrl}}/students/{{studentId}}/"
+      }
+    },
+    {
+      "name": "5. List Internship Requests",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests/"
+      }
+    },
+    {
+      "name": "6. Create Internship Request (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student\": 1,\n  \"company_name\": \"TechCorp\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-01-15\",\n  \"end_date\": \"2027-05-15\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/"
+      }
+    },
+    {
+      "name": "7. Create Internship Request (400 Invalid Date)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student\": 1,\n  \"company_name\": \"TechCorp\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-05-15\",\n  \"end_date\": \"2027-01-15\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/"
+      }
+    },
+    {
+      "name": "8. Get Single Request (Nested Detail)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests/{{requestId}}/"
+      }
+    },
+    {
+      "name": "9. Update Request (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student\": 1,\n  \"company_name\": \"TechCorp Thailand\",\n  \"position\": \"Software Engineering Intern\",\n  \"start_date\": \"2027-01-15\",\n  \"end_date\": \"2027-06-15\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/{{requestId}}/"
+      }
+    },
+    {
+      "name": "10. Partial Update Request (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": \"Django Backend Intern\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/{{requestId}}/"
+      }
+    },
+    {
+      "name": "11. Approve Request (200 OK)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/requests/{{requestId}}/approve/"
+      }
+    },
+    {
+      "name": "12. Reject Request (200 OK)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/requests/{{requestId}}/reject/"
+      }
+    },
+    {
+      "name": "13. Delete Request (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/requests/{{requestId}}/"
+      }
+    }
+  ]
+}

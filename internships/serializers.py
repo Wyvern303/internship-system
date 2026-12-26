@@ -1,37 +1,48 @@
-from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import InternshipRequest
+from .models import InternshipRequest, StudentProfile
 
 
-class StudentSerializer(serializers.ModelSerializer):
-    role = serializers.SerializerMethodField()
+class StudentProfileSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    email = serializers.EmailField(source="user.email", read_only=True)
 
     class Meta:
-        model = get_user_model()
-        fields = ['username', 'email', 'role']
+        model = StudentProfile
+        fields = ["id", "student_id", "full_name", "email", "gpa", "major"]
 
-    def get_role(self, user):
-        if user.is_superuser:
-            return 'Admin'
-        if any(group.name == 'Lecturer' for group in user.groups.all()):
-            return 'Lecturer'
-        return 'Student'
+    def validate_gpa(self, value):
+        if value < 2.00:
+            raise serializers.ValidationError(
+                "GPA must be at least 2.00 to apply for an internship."
+            )
+        return value
 
 
 class InternshipRequestSerializer(serializers.ModelSerializer):
-    student = StudentSerializer(read_only=True)
-    student_username = serializers.ReadOnlyField(source='student.username')
+    student_detail = StudentProfileSerializer(source="student", read_only=True)
 
     class Meta:
         model = InternshipRequest
-        fields = ['id', 'student', 'student_username', 'company_name', 'position',
-                  'start_date', 'end_date', 'status', 'created_at']
-        read_only_fields = ['id', 'status', 'created_at']
+        fields = [
+            "id",
+            "student",
+            "student_detail",
+            "company_name",
+            "position",
+            "start_date",
+            "end_date",
+            "status",
+            "created_at",
+        ]
+        read_only_fields = ["status", "created_at"]
 
-    def validate(self, attrs):
-        start = attrs.get('start_date', getattr(self.instance, 'start_date', None))
-        end = attrs.get('end_date', getattr(self.instance, 'end_date', None))
-        if start and end and start >= end:
-            raise serializers.ValidationError({'end_date': 'Must be after the start date.'})
-        return attrs
+    def validate(self, data):
+        start_date = data.get("start_date", getattr(self.instance, "start_date", None))
+        end_date = data.get("end_date", getattr(self.instance, "end_date", None))
+
+        if start_date and end_date and end_date <= start_date:
+            raise serializers.ValidationError(
+                {"end_date": "End date must be strictly after the start date."}
+            )
+        return data
